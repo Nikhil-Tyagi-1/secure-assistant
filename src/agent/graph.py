@@ -36,22 +36,7 @@ class AgentState(TypedDict, total=False):
   citations: list[dict]
 
 
-# def _is_faq_or_appendix(c: dict) -> bool:
-#   if c.get("doc_id") != "all-employee-handbook":
-#     return False
-#   sub = (c.get("subsection_id") or "").strip()
-#   heading = (c.get("section_heading") or "").lower()
-#   return (
-#     sub.startswith("26.")
-#     or sub.startswith("27.")
-#     or "frequently asked questions" in heading
-#     or "appendices" in heading
-#   )
-
-
 def _chunks_to_context(details: list[dict]) -> str:
-  # has_primary = any(not _is_faq_or_appendix(c) for c in details)
-  # filtered = [c for c in details if not (has_primary and _is_faq_or_appendix(c))]
   parts = []
   for i, c in enumerate(details, 1):
   # for i, c in enumerate(filtered, 1):
@@ -95,18 +80,9 @@ def retrieve_node(state: AgentState) -> dict:
   store = KnowledgeStore()
   q = state.get("rewritten_query") or state["query"]
   chunks = store.search(q, state["team"])
-  # chunks = store.search(q, state["team"], top_n=8)
   details = _serialize_chunks(chunks)
   slim = [{k: v for k, v in d.items() if k != "text"} for d in details]
   return {"chunks": slim, "chunk_details": details}
-
-  # # Prioritize primary policy sections over FAQ (ch 26) and Appendices (ch 27)
-  # primary = [d for d in details if not _is_faq_or_appendix(d)]
-  # faq_appendix = [d for d in details if _is_faq_or_appendix(d)]
-  # selected = (primary + faq_appendix)[:5]
-
-  # slim = [{k: v for k, v in d.items() if k != "text"} for d in selected]
-  # return {"chunks": slim, "chunk_details": selected}
 
 
 def grade_node(state: AgentState) -> dict:
