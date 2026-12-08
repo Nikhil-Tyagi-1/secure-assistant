@@ -1,0 +1,10 @@
+.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/chroma/
+data/audit.log.jsonl
+.venv/
+dist/
+*.egg-info/

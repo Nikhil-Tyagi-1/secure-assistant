@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      CHROMA_PATH: /app/data/chroma
+      DOCUMENTS_PATH: /app/data/documents
+      API_KEYS_PATH: /app/config/api_keys.yaml
+      AUDIT_LOG_PATH: /app/data/audit.log.jsonl
+      CHUNKING_MODE: handbook_subsections
+    volumes:
+      - chroma_data:/app/data/chroma
+      - audit_data:/app/data
+
+  ingest:
+    build: .
+    entrypoint: ["python", "scripts/ingest.py"]
+    environment:
+      CHROMA_PATH: /app/data/chroma
+      DOCUMENTS_PATH: /app/data/documents
+      CHUNKING_MODE: handbook_subsections
+    volumes:
+      - chroma_data:/app/data/chroma
+
+volumes:
+  chroma_data:
+  audit_data:
